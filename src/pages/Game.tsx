@@ -1,5 +1,5 @@
 import styles from "./Game.module.css";
-import { useMemo, useReducer } from "react";
+import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import GameBoard from "../components/GameBoard";
 import { formatPuzzleNumber } from "../utils/formatPuzzleMetadata";
 import { InfoIcon, StatsIcon, SettingsIcon } from "../components/icons";
@@ -9,10 +9,20 @@ import {
   formatGameBudget,
   formatGameLetterCount,
 } from "../utils/formatGameMetrics";
-import type { GameState, GameDispatch } from "../types/game";
+import type {
+  GameState,
+  GameDispatch,
+  ButtonState,
+  GameStatus,
+} from "../types/game";
 import gameReducer from "../reducers/gameReducer";
 import { generatePuzzle } from "../utils/puzzleConfig";
-
+import InstructionsModal from "../components/InstructionsModal";
+import SettingsModal from "../components/SettingsModal";
+import StatsModal from "../components/StatsModal";
+import MetricCounter from "../components/ui/MetricCounter";
+import useAuth from "../auth/useAuth";
+import useGameResults from "../hooks/useGameResults";
 /* ------------------------------------------------------------------ */
 /* Small Components                                                    */
 /* Simple, presentational building blocks                             */
@@ -25,29 +35,65 @@ const GameWord = ({ word }: { word: string }) => {
   );
 };
 
-const GameCounter = ({ label, value }: { label: string; value: string }) => {
-  return (
-    <div className={styles.gameCounterContainer}>
-      <p className={styles.gameCounterValue}>{value}</p>
-      <p className={styles.gameCounterLabel}>{label}</p>
-    </div>
-  );
-};
-
 /* ------------------------------------------------------------------ */
 /* Large Components                                                    */
 /* Composite sections that hold state or combine smaller components    */
 /* ------------------------------------------------------------------ */
 
-const GameHeader = () => {
+const GameHeader = ({
+  onOpenInstructions,
+  onOpenStats,
+  onOpenSettings,
+  signedIn,
+  onSignOut,
+}: {
+  onOpenInstructions: () => void;
+  onOpenStats: () => void;
+  onOpenSettings: () => void;
+  signedIn: boolean;
+  onSignOut: () => void;
+}) => {
   return (
     <header>
       <p className={styles.gameHeaderTitle}>Tally</p>
       <div className={styles.gameHeaderIcons}>
-        <InfoIcon />
-        <StatsIcon />
-        <SettingsIcon />
-        {/* Login/ Signout Button*/}
+        <button
+          type="button"
+          className={styles.headerIconButton}
+          onClick={onOpenInstructions}
+          aria-label="How to play"
+        >
+          <InfoIcon />
+        </button>
+        <button
+          type="button"
+          className={styles.headerIconButton}
+          onClick={onOpenStats}
+          aria-label="Statistics"
+        >
+          <StatsIcon />
+        </button>
+        <button
+          type="button"
+          className={styles.headerIconButton}
+          onClick={onOpenSettings}
+          aria-label="Settings"
+        >
+          <SettingsIcon />
+        </button>
+        {signedIn ? (
+          <button
+            type="button"
+            className={styles.gameAuthButton}
+            onClick={onSignOut}
+          >
+            Log out
+          </button>
+        ) : (
+          <Link to="/auth" className={styles.gameAuthButton}>
+            Login
+          </Link>
+        )}
       </div>
     </header>
   );
@@ -100,7 +146,9 @@ const GameButton = ({
         backgroundColor:
           state.buttonState === "submit"
             ? "var(--success-state-color)"
-            : state.buttonState === "clear" && "var(--reset-state-color)",
+            : state.buttonState === "clear"
+              ? "var(--reset-state-color)"
+              : undefined,
       }}
       onClick={handleClick}
       disabled={state.buttonState === "disabled"}
@@ -121,9 +169,12 @@ const GameMetrics = ({
 }) => {
   return (
     <div className={styles.gameMetricsContainer}>
-      <GameCounter label="Letters" value={formatGameLetterCount(letterCount)} />
-      <GameCounter label="Budget" value={formatGameBudget(budget)} />
-      <GameCounter label="Attempts" value={formatGameAttempts(attempts)} />
+      <MetricCounter
+        label="Letters"
+        value={formatGameLetterCount(letterCount)}
+      />
+      <MetricCounter label="Budget" value={formatGameBudget(budget)} />
+      <MetricCounter label="Attempts" value={formatGameAttempts(attempts)} />
     </div>
   );
 };
@@ -134,6 +185,10 @@ const GameMetrics = ({
 /* ------------------------------------------------------------------ */
 
 const Game = () => {
+  const [showStatsModal, setShowStatsModal] = useState(false);
+  const [showInstructionsModal, setShowInstructionsModal] = useState(false);
+  const [showSettingsModal, setShowSettingsModal] = useState(false);
+
   const puzzle = useMemo(() => generatePuzzle(), []);
   const [state, dispatch] = useReducer(gameReducer, puzzle, (puzzle) => ({
     attempts: 1,
@@ -142,16 +197,56 @@ const Game = () => {
     startingBudget: puzzle.budget,
     startingLetterCount: puzzle.letterCount,
     uncoveredLetters: [],
+    misplacedLetters: [],
+    absentLetters: [],
+    revealedLetters: [],
     selectedLetters: [],
-    buttonState: "disabled",
-    gameStatus: "pending",
+    buttonState: "disabled" as ButtonState,
+    gameStatus: "pending" as GameStatus,
     solution: puzzle.solution,
   }));
 
+  const { user, signOut } = useAuth();
+  const { stats, saveResult, resetResults } = useGameResults(user);
+
+  // Save the finished game once, for signed-in players only. If the session
+  // is still loading when the game ends, this retries once `user` arrives.
+  const resultSaved = useRef(false);
+  useEffect(() => {
+    if (state.gameStatus === "pending" || resultSaved.current || !user) return;
+    resultSaved.current = true;
+    void saveResult({
+      puzzleNumber: formatPuzzleNumber(),
+      won: state.gameStatus === "won",
+      attempts: state.attempts,
+    });
+  }, [state.gameStatus, state.attempts, user, saveResult]);
+
   return (
     <div className={styles.gameContainer}>
-      <GameHeader />
-      <main>
+      <InstructionsModal
+        open={showInstructionsModal}
+        onClose={() => setShowInstructionsModal(false)}
+      />
+      <StatsModal
+        data={stats}
+        setShowStatsModal={() => setShowStatsModal(false)}
+        open={showStatsModal}
+      />
+      <SettingsModal
+        open={showSettingsModal}
+        onClose={() => setShowSettingsModal(false)}
+        canResetProgress={Boolean(user)}
+        onResetProgress={resetResults}
+      />
+      <GameHeader
+        onOpenInstructions={() => setShowInstructionsModal(true)}
+        onOpenStats={() => setShowStatsModal(true)}
+        onOpenSettings={() => setShowSettingsModal(true)}
+        signedIn={Boolean(user)}
+        onSignOut={signOut}
+      />
+      <main className={styles.gameMain}>
         <GameMetrics
           letterCount={state.letterCount}
           budget={state.budget}

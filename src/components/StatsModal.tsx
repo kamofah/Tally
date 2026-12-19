@@ -3,6 +3,7 @@ import PopupModal from "./ui/PopupModal";
 import BarChart from "./BarChart";
 import MetricCounter from "./ui/MetricCounter";
 import { useEffect, useState } from "react";
+import type { PlayerStats } from "../types/stats";
 
 const calculateTimeBetweenTallies = () => {
   const now = new Date();
@@ -12,14 +13,6 @@ const calculateTimeBetweenTallies = () => {
     now.getDate() + 1,
   );
   return nextDay.getTime() - now.getTime();
-};
-
-type PlayerStats = {
-  guessDistribution: { guess: string; count: number }[];
-  gamesPlayed: number;
-  winPercentage: number;
-  currentStreak: number;
-  maxStreak: number;
 };
 
 const formatCountdown = (milliseconds: number) => {

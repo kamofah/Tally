@@ -163,3 +163,71 @@ hr {
   line-height: 1;
 
 }
+
+.message {
+  width: 100%;
+  font-size: 0.9rem;
+  line-height: 1.3;
+}
+
+.error {
+  color: #d64545;
+}
+
+.notice {
+  color: var(--muted-color);
+}
+
+.modeSwitch {
+  border: none;
+  background: none;
+  padding: 4px 0;
+  font-family: inherit;
+  font-size: 0.9rem;
+  color: var(--primary-color);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.button:disabled,
+.oauthButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Password field with a show/hide toggle. Class selectors beat the global
+   `input` and `svg` element rules from other modules. */
+.passwordField {
+  position: relative;
+  width: 100%;
+}
+
+.passwordInput {
+  padding-right: 56px;
+}
+
+.passwordToggle {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border: none;
+  background: none;
+  color: var(--primary-color);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.passwordToggleIcon {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  cursor: pointer;
+}

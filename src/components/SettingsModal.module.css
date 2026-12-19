@@ -43,6 +43,11 @@
     cursor: pointer;
 }
 
+.rowButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 .rowIcon {
     display: flex;
     align-items: center;

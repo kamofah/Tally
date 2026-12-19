@@ -17,7 +17,7 @@
 }
 
 .metricCounterValue {
-    font-size: 3rem;
+    font-size: var(--metric-value-size, 3rem);
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: -0.04em;
@@ -26,6 +26,6 @@
 
 @media (max-width: 768px) {
     .metricCounterValue {
-        font-size: 2rem;
+        font-size: var(--metric-value-size, 2rem);
     }
 }

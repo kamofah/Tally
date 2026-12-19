@@ -116,12 +116,16 @@ const SettingRow = ({
   description,
   control,
   interactive = false,
+  onClick,
+  disabled,
 }: {
   icon: ReactNode;
   title: string;
   description: string;
   control?: ReactNode;
   interactive?: boolean;
+  onClick?: () => void;
+  disabled?: boolean;
 }) => {
   const content = (
     <>
@@ -135,7 +139,12 @@ const SettingRow = ({
   );
 
   return interactive ? (
-    <button type="button" className={`${styles.row} ${styles.rowButton}`}>
+    <button
+      type="button"
+      className={`${styles.row} ${styles.rowButton}`}
+      onClick={onClick}
+      disabled={disabled}
+    >
       {content}
     </button>
   ) : (
@@ -160,16 +169,33 @@ const Section = ({
 /* Modal                                                               */
 /* ------------------------------------------------------------------ */
 
-// Only the theme setting is wired up so far; the other controls are UI only.
+// The theme and Reset Progress are wired up; High Contrast and Daily Reminder
+// are UI only so far.
 const SettingsModal = ({
   open,
   onClose,
+  canResetProgress,
+  onResetProgress,
 }: {
   open: boolean;
   onClose: () => void;
+  canResetProgress: boolean;
+  onResetProgress: () => Promise<void>;
 }) => {
   const [highContrast, setHighContrast] = useState(false);
   const [dailyReminder, setDailyReminder] = useState(false);
+
+  const handleResetProgress = async () => {
+    const confirmed = window.confirm(
+      "Delete all of your saved results and statistics? This can't be undone.",
+    );
+    if (!confirmed) return;
+    try {
+      await onResetProgress();
+    } catch {
+      window.alert("Couldn't reset your progress. Please try again.");
+    }
+  };
 
   return (
     <PopupModal open={open} onClose={onClose} title="Settings">
@@ -227,8 +253,14 @@ const SettingsModal = ({
             interactive
             icon={<TrashIcon />}
             title="Reset Progress"
-            description="Clear your saved puzzle progress and statistics."
+            description={
+              canResetProgress
+                ? "Clear your saved puzzle progress and statistics."
+                : "Log in to save and reset your progress."
+            }
             control={<ChevronIcon />}
+            onClick={handleResetProgress}
+            disabled={!canResetProgress}
           />
         </Section>
       </div>

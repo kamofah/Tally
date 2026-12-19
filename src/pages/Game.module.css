@@ -8,12 +8,19 @@ header {
     border-bottom: 1px solid var(--border-color);
 }
 
-main {
+/* gameMain fills the space between header and footer. space-evenly spreads any
+   spare height between the sections, and the gap guarantees a minimum so the
+   page scrolls on very short screens instead of clipping the header. It is a
+   class (not a bare `main` selector) so Auth.module.css's global `main` rule
+   can't override it. */
+.gameMain {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: space-evenly;
     flex-grow: 1;
+    max-width: 400px;
+    gap: clamp(0.75rem, 3dvh, 3rem);
 }
 
 footer {
@@ -21,6 +28,7 @@ footer {
     flex-wrap: wrap;
     margin: auto;
     width: fit-content;
+    justify-content: center;
     padding: 12px 0;
 }
 
@@ -78,12 +86,21 @@ svg {
     gap: 12px;
 }
 
+.headerIconButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+}
+
 .gameContainer {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    height: 100vh;
+    min-height: 100dvh;
     background-color: var(--secondary-color);
 }
 
@@ -94,31 +111,6 @@ svg {
     justify-content: space-between;
     width: 100%;
     padding: 20px;
-    margin: 6rem;
-}
-
-.gameCounterContainer {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-}
-
-.gameCounterLabel {
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    text-align: center;
-    font-size: 0.8em;
-
-}
-
-.gameCounterValue {
-    font-size: 3rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: -0.04em;
 }
 
 .gameButton {
@@ -126,7 +118,7 @@ svg {
     padding: 20px 0;
     border: none;
     background-color: var(--disabled-state-color);
-    color: var(--secondary-color);
+    color: var(--on-state-color);
     font-size: 1.2rem;
     font-weight: bold;
     font-family: 'Rethink Sans';
@@ -144,7 +136,6 @@ svg {
     justify-content: center;
     gap: 16px;
     width: 100%;
-    margin-top: 10rem;
 }
 
 .gameWordContainer {
@@ -166,5 +157,101 @@ svg {
     font-weight: bold;
     text-transform: uppercase;
     color: var(--primary-color);
-    letter-spacing: 0.5em;
+    letter-spacing: 0.5rem;
+    width: fit-content;
+}
+
+.gameAuthButton {
+    background-color: var(--primary-color);
+    width: 100px;
+    padding: 10px;
+    border-radius: 5px;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    color: var(--secondary-color);
+    font-family: inherit;
+    margin-left: 10px;
+    text-decoration: none;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@media (max-width: 768px) {    
+    .gameMetricsContainer {
+        padding-top: 2rem;
+    }
+
+    .gameWord {
+        font-size: 2.2rem;
+    }
+
+    footer {
+        padding: 2rem 0;
+    }
+
+    .gameHeaderTitle {
+        font-size: 1.4rem;
+    }
+
+    .gameHeaderIcons {
+        gap: 8px;
+    }
+
+    .headerIconButton {
+        padding: 0;
+    }
+    
+    .gameButton {
+        font-size: 1rem;
+    }
+
+    .gameAuthButton {
+        font-size: 14px;
+        width: 80px;
+        padding: 8px;
+        border-radius: 4px;
+        margin-left: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+}
+
+/* Short screens (small laptops, landscape phones): tighten the fixed-size
+   pieces so the whole game fits without scrolling. Must stay last so it wins
+   over the width queries above. */
+@media (max-height: 800px) {
+    .gameMetricsContainer {
+        --metric-value-size: 2rem;
+        padding: 8px 20px;
+    }
+
+    .gameWordContainer {
+        height: 4.25rem;
+    }
+
+    .gameWord {
+        font-size: 2rem;
+    }
+
+    .gameButton {
+        padding: 14px 0;
+    }
+
+    footer {
+        padding: 12px 0;
+    }
+}
+
+@media (max-height: 680px) {
+    .gameMetricsContainer {
+        --metric-value-size: 1.75rem;
+    }
+
+    .gameWordContainer {
+        height: 3.75rem;
+    }
 }
